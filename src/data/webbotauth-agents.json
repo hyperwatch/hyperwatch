@@ -1,4 +1,5 @@
 [
+  { "agent": "https://4ort.net", "robots": ["4ort-nexus", "4ort-lake"] },
   { "agent": "https://agent.bot.goog", "robots": ["Google-Agent"] },
   { "agent": "https://ahrefs.com", "robots": ["AhrefsBot", "AhrefsSiteAudit"] },
   { "agent": "https://anticlone.de", "robots": ["AntiCloneBot"] },
@@ -35,6 +36,7 @@
   { "agent": "https://truvon.ai", "robots": ["TruvonBot"] },
   { "agent": "https://us.posthog.com", "robots": ["PostHogImageFetcherBot"] },
   { "agent": "https://www.aidealio.com", "robots": ["aidealioBot"] },
+  { "agent": "https://www.fastmailcdn.com", "robots": ["FastmailUA"] },
   { "agent": "https://www.meta.com", "robots": ["meta-webindexer"] },
   { "agent": "https://you.com", "robots": ["YouBot"] }
 ]

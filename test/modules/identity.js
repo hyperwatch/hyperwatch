@@ -997,6 +997,8 @@ describe('identity', () => {
       ['https://iframely.com', 'Iframely'],
       ['https://crawler-key.proximic.com', 'Comscore'],
       ['https://www.meta.com', 'Meta Agent'],
+      ['https://4ort.net', '4ort'],
+      ['https://www.fastmailcdn.com', 'Fastmail'],
     ]) {
       it(`should identify any user agent by a verified signature of ${agent}`, () => {
         for (const family of ['Chrome', 'curl', undefined]) {
