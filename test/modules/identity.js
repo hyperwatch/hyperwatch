@@ -100,6 +100,34 @@ describe('identity', () => {
     });
   });
 
+  describe('Slack', () => {
+    const cases = [
+      ['Slackbot-LinkExpanding', 'ec2-3-80-0-1.compute-1.amazonaws.com'],
+      ['Slack-ImgProxy', 'ec2-3-80-0-1.compute-1.amazonaws.com'],
+      ['Slack-ImgProxy', 'ec2-13-40-69-109.eu-west-2.compute.amazonaws.com'],
+    ];
+
+    for (const [family, hostname] of cases) {
+      it(`should identify ${family} from ${hostname}`, () => {
+        const result = identity.augment(
+          log({ family, address: '203.0.113.7', hostname })
+        );
+        assert.strictEqual(result.get('identity'), 'Slack');
+      });
+    }
+
+    it('should not identify Slack-ImgProxy outside EC2', () => {
+      const result = identity.augment(
+        log({
+          family: 'Slack-ImgProxy',
+          address: '203.0.113.7',
+          hostname: 'host.example.com',
+        })
+      );
+      assert.strictEqual(result.get('identity'), undefined);
+    });
+  });
+
   describe('Perplexity', () => {
     // The first address of each published range, so a refresh
     // (`node scripts/fetch-ips.js`) never breaks the tests
@@ -608,6 +636,7 @@ describe('identity', () => {
       ['DuckDuckBot', 'duckduckbot-ips', 'DuckDuckGo'],
       ['DuckAssistBot', 'duckassistbot-ips', 'DuckDuckGo'],
       ['Googlebot', 'googlebot-ips', 'Googlebot'],
+      ['SkypeUriPreview', 'microsoft-teams-ips', 'Microsoft Teams'],
       ['AIWebIndex', 'lyrenth-ips', 'Lyrenth'],
       ['MojeekBot', 'mojeekbot-ips', 'Mojeek'],
       ['Yeti', 'naverbot-ips', 'Naver'],
@@ -770,6 +799,8 @@ describe('identity', () => {
         'DataForSeo',
       ],
       ['FlipboardProxy', 'flap14-web.proxy.flipboard.com', 'Flipboard'],
+      ['Bravebot', 'host-203.0.113.7.searchbot.brave.app', 'Brave'],
+      ['TelegramBot', 'ip-203-0-113-7.ptr.telegram.org', 'Telegram'],
       ['GoogleDocs', 'google-proxy-203-0-113-7.google.com', 'Google Proxy'],
       ['ev-crawler', 'selfoss.core.headline.com', 'Headline'],
       ['LinkedInBot', '203-0-113-7.fwd.linkedin.com', 'LinkedIn'],

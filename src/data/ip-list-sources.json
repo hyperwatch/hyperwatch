@@ -197,6 +197,15 @@
     "format": "routes"
   },
   {
+    "name": "microsoft-teams-ips",
+    "about": "Microsoft Teams (formerly Skype), endpoint sets 11 and 12 of the Microsoft 365 endpoints web service, where SkypeUriPreview link previews come from. https://learn.microsoft.com/microsoft-365/enterprise/urls-and-ip-address-ranges",
+    "urls": [
+      "https://endpoints.office.com/endpoints/worldwide?clientrequestid=b10c5ed1-bad1-445f-b386-b919946339a7&ServiceAreas=Skype"
+    ],
+    "format": "microsoft365",
+    "ids": [11, 12]
+  },
+  {
     "name": "mojeekbot-ips",
     "urls": ["https://www.mojeek.com/mojeekbot.json"],
     "format": "prefixes"

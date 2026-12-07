@@ -10,6 +10,7 @@ const {
   parseKeys,
   parseLines,
   parseListAfter,
+  parseMicrosoft365,
   parseNested,
   parsePrefixes,
   parseResults,
@@ -90,6 +91,21 @@ describe('published IP lists', () => {
         '192.0.2.0/24',
       ]);
       assert.throws(() => parseResults('WEB_SCRAPING')('{}'), /no results/);
+    });
+
+    it('reads the ranges of some Microsoft 365 endpoint sets', () => {
+      const text = JSON.stringify([
+        { id: 11, ips: ['192.0.2.0/24', '2001:db8::/32'] },
+        { id: 12, ips: ['192.0.2.0/24'] },
+        { id: 46, ips: ['198.51.100.0/24'] },
+        { id: 13, urls: ['example.com'] },
+      ]);
+      assert.deepStrictEqual(parseMicrosoft365([11, 12, 13])(text), [
+        '192.0.2.0/24',
+        '2001:db8::/32',
+        '192.0.2.0/24',
+      ]);
+      assert.throws(() => parseMicrosoft365([11])('{}'), /not an array/);
     });
 
     it('reads the addresses of one table row', () => {

@@ -137,6 +137,20 @@ function parseNested(key) {
   };
 }
 
+// Microsoft 365's endpoints web service, the IPv4 and IPv6 ranges of the
+// given endpoint set ids (https://learn.microsoft.com/microsoft-365/enterprise/microsoft-365-ip-web-service)
+function parseMicrosoft365(ids) {
+  return (text) => {
+    const data = JSON.parse(text);
+    if (!Array.isArray(data)) {
+      throw new Error('unexpected payload: not an array of endpoint sets');
+    }
+    return data
+      .filter((set) => ids.includes(set.id) && Array.isArray(set.ips))
+      .flatMap((set) => set.ips);
+  };
+}
+
 // AWS's ip-ranges.json, the ranges of one service, IPv4 first
 function parseAwsService(service) {
   return (text) => {
@@ -192,6 +206,7 @@ const parsers = {
   keys: ({ keys }) => parseKeys(keys),
   lines: () => parseLines,
   listAfter: ({ marker }) => parseListAfter(marker),
+  microsoft365: ({ ids }) => parseMicrosoft365(ids),
   nested: ({ key }) => parseNested(key),
   prefixes: () => parsePrefixes,
   results: ({ service }) => parseResults(service),
@@ -290,6 +305,7 @@ module.exports = {
   parseKeys,
   parseLines,
   parseListAfter,
+  parseMicrosoft365,
   parseNested,
   parsePrefixes,
   parseResults,
