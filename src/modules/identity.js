@@ -35,7 +35,7 @@ const halobotIps = require('../data/halobot-ips.json');
 const hubspotIps = require('../data/hubspot-ips.json');
 const hypersearchbotIps = require('../data/hypersearchbot-ips.json');
 const ibouIps = require('../data/ibou-ips.json');
-const ibouBotIps = require('../data/iboubot-ips.json');
+const ibouMediaIps = require('../data/iboumedia-ips.json');
 const kakaobotIps = require('../data/kakaobot-ips.json');
 const keenableUserIps = require('../data/keenable-user-ips.json');
 const keenableBotIps = require('../data/keenablebot-ips.json');
@@ -187,7 +187,7 @@ const poliasbotCidrs = compileRanges(poliasbotIps);
 const censysCidrs = compileRanges(censysIps);
 const deepfieldCidrs = compileRanges(deepfieldIps);
 const ibouCidrs = compileRanges(ibouIps);
-const ibouBotCidrs = compileRanges(ibouBotIps);
+const ibouMediaCidrs = compileRanges(ibouMediaIps);
 
 // Lists that were parsed again on every request
 const amazonBotCidrs = compileRanges(amazonBotIps);
@@ -897,11 +897,17 @@ function identify(log) {
         (address && ibouCidrs(address))
         ? log.set('identity', 'ibou')
         : log;
+    case 'ibou-discovery':
+    case 'ibou-news':
+      // https://www.ibou.com/crawlers.html: its list (no hostname check is
+      // documented for these two)
+      return address && ibouMediaCidrs(address)
+        ? log.set('identity', 'ibou')
+        : log;
     case 'IbouBot':
-      // https://www.ibou.com/iboubot.html: its list, or a forward-confirmed
-      // hostname under ibou.io
-      return (verifiedHostname && verifiedHostname.endsWith('.ibou.io')) ||
-        (address && ibouBotCidrs(address))
+      // Its list and page are gone: only a forward-confirmed hostname under
+      // ibou.io. ibou-images has no list and no documented check: not identified.
+      return verifiedHostname && verifiedHostname.endsWith('.ibou.io')
         ? log.set('identity', 'ibou')
         : log;
     case 'ICC-Crawler':

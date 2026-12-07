@@ -149,9 +149,9 @@
     "format": "prefixes"
   },
   {
-    "name": "iboubot-ips",
-    "about": "IbouBot (https://www.ibou.com/iboubot.html)",
-    "urls": ["https://www.ibou.com/iboubot-ip-ranges.json"],
+    "name": "iboumedia-ips",
+    "about": "ibou-discovery and ibou-news (https://www.ibou.com/crawlers.html)",
+    "urls": ["https://www.ibou.com/iboumedia-ip-ranges.json"],
     "format": "prefixes"
   },
   {

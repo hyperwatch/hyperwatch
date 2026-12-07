@@ -657,7 +657,8 @@ describe('identity', () => {
       ['HaloBot', 'halobot-ips', 'HaloScan'],
       ['HubSpot Crawler', 'hubspot-ips', 'HubSpot'],
       ['ibou-search', 'ibou-ips', 'ibou'],
-      ['IbouBot', 'iboubot-ips', 'ibou'],
+      ['ibou-discovery', 'iboumedia-ips', 'ibou'],
+      ['ibou-news', 'iboumedia-ips', 'ibou'],
       ['RiverBot', 'riverbot-ips', 'River'],
       ['KakaoBot', 'kakaobot-ips', 'Kakao'],
       ['LinkCheckerBot', 'linkcheckerbot-ips', 'LinkChecker'],
@@ -752,6 +753,36 @@ describe('identity', () => {
         assert.strictEqual(result.get('identity'), undefined);
       });
     }
+  });
+
+  describe('ibou without a documented hostname check', () => {
+    for (const family of ['ibou-discovery', 'ibou-news', 'ibou-images']) {
+      it(`should not identify ${family} from an ibou.io hostname`, () => {
+        const result = identity.augment(
+          log({
+            family,
+            address: '203.0.113.7',
+            hostname: 'c40037.ibou.io',
+            verified: true,
+          })
+        );
+        assert.strictEqual(result.get('identity'), undefined);
+      });
+    }
+
+    it('should not identify ibou-images from the iboumedia list', () => {
+      const result = identity.augment(
+        log({ family: 'ibou-images', address: '163.172.235.33' })
+      );
+      assert.strictEqual(result.get('identity'), undefined);
+    });
+
+    it('should not identify IbouBot from the iboumedia list', () => {
+      const result = identity.augment(
+        log({ family: 'IbouBot', address: '163.172.235.33' })
+      );
+      assert.strictEqual(result.get('identity'), undefined);
+    });
   });
 
   // Forward-confirmed hostnames: the identity, but not from an unconfirmed
