@@ -1444,11 +1444,13 @@ describe('category', () => {
     ]);
   });
 
+  // Raven has no robot file in the database yet: when it gets one, take
+  // another identity without (see scripts/robot-categories.js)
+  const raven = (more) =>
+    named('Raven', 'ec2-198-51-100-7.compute-1.amazonaws.com', more);
+
   it('is absent for an identity without robot file', () => {
-    assert.deepStrictEqual(both(named('PayPal', 'notify.paypal.com')), [
-      'PayPal',
-      undefined,
-    ]);
+    assert.deepStrictEqual(both(raven()), ['Raven', undefined]);
   });
 
   it('is absent without identity, and removed if it came with the log', () => {
@@ -1475,12 +1477,9 @@ describe('category', () => {
 
   it('replaces the category that came with the log when it gives the identity', () => {
     // Given another identity, without category: the old category goes
-    const paypal = named('PayPal', 'notify.paypal.com', {
-      identity: 'Somebody',
-      category: 'seo',
-    });
-    assert.deepStrictEqual(both(paypal), ['PayPal', undefined]);
-    assert.ok(!paypal.has('category'));
+    const uncategorized = raven({ identity: 'Somebody', category: 'seo' });
+    assert.deepStrictEqual(both(uncategorized), ['Raven', undefined]);
+    assert.ok(!uncategorized.has('category'));
     // Given another identity, with a category
     const pingdom = named('PingdomBot', 's4211.pingdom.com', {
       identity: 'Somebody',
