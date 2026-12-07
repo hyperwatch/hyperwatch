@@ -4,21 +4,22 @@ Releases are also on [GitHub](https://github.com/hyperwatch/hyperwatch/releases)
 
 ## 5.11.0 (2026-12-07)
 
-### To sort: Breaking changes, Features, Fixes, Identities
+### Features
 
-- ibou: discovery and news by their published list, IbouBot by hostname only ([#812](https://github.com/hyperwatch/hyperwatch/pull/812))
-- test: an identity still without robot file for the category tests ([#810](https://github.com/hyperwatch/hyperwatch/pull/810))
-- Robot categories user-triggered, security and webhook; Wise by its published addresses ([#809](https://github.com/hyperwatch/hyperwatch/pull/809))
-- webbotauth: 4ort and Fastmail as known agents ([#793](https://github.com/hyperwatch/hyperwatch/pull/793))
-- identity: Brave, Telegram, Microsoft Teams and Slack's image proxy ([#808](https://github.com/hyperwatch/hyperwatch/pull/808))
+- Robot categories `user-triggered`, `security` and `webhook`, from the [robots database](https://github.com/hyperwatch/database): `user-triggered` for fetches a person asked for at that moment (GitHub Camo, Shields.io, Gmail's and Slack's image proxies), `security` for scanners (Censys, Shodan, Kaspersky…), `webhook` for webhook senders (Stripe, PayPal, Wise). An identity whose robots differ has a category per agent family: `Stripe` is `webhook` for its webhooks (`Stripe`) and `other` for its crawler (`Stripebot`). Applications that decide by category should handle the three new values. ([#809](https://github.com/hyperwatch/hyperwatch/pull/809), [#811](https://github.com/hyperwatch/hyperwatch/pull/811))
 
 ### Identities
 
-- Refresh the published IP ranges, Web Bot Auth keys and robot categories ([#811](https://github.com/hyperwatch/hyperwatch/pull/811))
+- **Brave** (`Bravebot`, forward-confirmed `*.searchbot.brave.app`), **Telegram** (`TelegramBot`, forward-confirmed `*.ptr.telegram.org`), **Microsoft Teams** (`SkypeUriPreview`, Microsoft 365's endpoint sets 11 and 12, in a new list `microsoft-teams-ips` refreshed like the others) and Slack's image proxy (`Slack-ImgProxy`, by its EC2 hostname, as `Slackbot-LinkExpanding`). ([#808](https://github.com/hyperwatch/hyperwatch/pull/808))
+- **4ort** and **Fastmail** by their Web Bot Auth signatures, whatever the user agent. Cloudflare Browser Rendering's signatures verify, without an identity: they don't say who sent the request. ([#793](https://github.com/hyperwatch/hyperwatch/pull/793))
+- **Wise** by the webhook addresses it publishes (production and sandbox, `src/data/wise-ips.json`, copied by hand), instead of any hostname under `.eu-central-1.compute.amazonaws.com`, which any AWS customer in that region could have. ([#809](https://github.com/hyperwatch/hyperwatch/pull/809))
+- **ibou**: `ibou-discovery` and `ibou-news` by their published list (`iboumedia-ips`); IbouBot, whose list is gone, by its forward-confirmed `.ibou.io` hostname only; `ibou-images` isn't identified (no list yet). ([#812](https://github.com/hyperwatch/hyperwatch/pull/812))
+- Published ranges refreshed (ChatGPT-User, Google's user-triggered fetchers, Meta, Zscaler), Web Bot Auth keys (Naver, ChatGPT, Isonai) and robot categories: the three new ones as above, Brave and Polias `search-engine`, Telegram, Microsoft Teams and Flipboard `social-preview`. AntiClone's keys couldn't be fetched (HTTP 503) and are those of 5.10.0. ([#811](https://github.com/hyperwatch/hyperwatch/pull/811))
 
 ### Dependencies & tooling
 
 - Dependabot bumps of `cross-spawn` (7.1.2), `@hyperwatch/useragent` (4.2.0), `@aws-sdk/client-s3` (3.1184.0), `lru-cache` (11.5.4), `ip-address` (10.7.7), `lint-staged` (17.6.3), `ws` (8.23.1), `eslint-plugin-n` (18.6.0), `@types/lodash` (4.17.28), `@types/node` (26.6.11), `eslint` (10.16.0). ([#790](https://github.com/hyperwatch/hyperwatch/pull/790), [#791](https://github.com/hyperwatch/hyperwatch/pull/791), [#792](https://github.com/hyperwatch/hyperwatch/pull/792), [#795](https://github.com/hyperwatch/hyperwatch/pull/795), [#796](https://github.com/hyperwatch/hyperwatch/pull/796), [#797](https://github.com/hyperwatch/hyperwatch/pull/797), [#798](https://github.com/hyperwatch/hyperwatch/pull/798), [#800](https://github.com/hyperwatch/hyperwatch/pull/800), [#801](https://github.com/hyperwatch/hyperwatch/pull/801), [#802](https://github.com/hyperwatch/hyperwatch/pull/802), [#803](https://github.com/hyperwatch/hyperwatch/pull/803), [#805](https://github.com/hyperwatch/hyperwatch/pull/805), [#806](https://github.com/hyperwatch/hyperwatch/pull/806), [#807](https://github.com/hyperwatch/hyperwatch/pull/807))
+- The category tests take an identity that still has no robot file. ([#810](https://github.com/hyperwatch/hyperwatch/pull/810))
 
 ## 5.10.0 (2026-11-26)
 
