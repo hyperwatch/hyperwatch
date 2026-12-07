@@ -15,9 +15,12 @@ const CATEGORIES = [
   'other',
   'research',
   'search-engine',
+  'security',
   'seo',
   'social-preview',
   'unknown',
+  'user-triggered',
+  'webhook',
 ];
 
 /**
