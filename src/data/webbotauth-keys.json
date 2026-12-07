@@ -108,8 +108,8 @@
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "lPJ_T97E4oJwNM_Z7GLO8krBddeTzMazVsokN0e6fqM",
-      "kid": "67UTPicrwtIinNf17uu88Xf2dA3BShYZdKep2hrcsdE"
+      "x": "QxDAn5UoCLZPZb50xpNZiZARCRh5mUSujvkNGLBsBHU",
+      "kid": "D7ULPf5g_S378MB9QaDiOBB5Glk9HxyjewAAB4lgKbo"
     }
   ],
   "https://chatgpt.com": [
@@ -118,6 +118,24 @@
       "crv": "Ed25519",
       "x": "P_1c4SX6fCavDcq6FRegWcVvaOKsp_aXHPEN1FcKDIA",
       "kid": "ArwjqcCqtA5oxEWkzXGC-To_0A9whHmajCHtfe8I9aY"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "Uuj26dadFLtMGuWAw9pTaxFjZfGaMSIeLQ7JQOq4LnI",
+      "kid": "7PK3GbhMzymUDfIayG8pncJOHEMVUT53chgMAxepui4"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "BKXcoIBE1pu6JO9D_wPr-xSGDqkhjBBG9aAeUISPd3A",
+      "kid": "HbDhT6nNDWs4s37RUtI1ZWPRBvqruQvrBB1qP0Ladqg"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "yRunWd0vahiOptu9T83zdRDqLAbd-hOKMReUMAtCaXE",
+      "kid": "1tA1cac9oc3lm1H53adBipa6pb_TBTOA-mYqqyugYRI"
     }
   ],
   "https://crawler-key.proximic.com": [
@@ -230,6 +248,11 @@
       "kty": "OKP",
       "crv": "Ed25519",
       "x": "t_iaNPu2RFGwTpzVDF4WQssq3hI8JSWL8q_TKih0LpE"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "YHahHYTwC_Zl3_nFclVE-o7tOQmhe_uj8b9Ekh5W65w"
     }
   ],
   "https://shap-user.parallel.ai": [
