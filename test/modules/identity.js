@@ -1014,6 +1014,15 @@ describe('identity', () => {
       });
     }
 
+    it("should not identify Cloudflare Browser Rendering's verified signatures", () => {
+      // It signs for any Browser Rendering customer, under their user agents
+      const agent =
+        'https://web-bot-auth.cloudflare-browser-rendering-085.workers.dev';
+      for (const family of ['Chrome', 'MakerRadarBot', undefined]) {
+        assert.strictEqual(signed(family, agent).get('identity'), undefined);
+      }
+    });
+
     it('should identify a family with its own rule when that rule fails', () => {
       // Outside OpenAI's ChatGPT-User ranges and DuckDuckGo's list
       assert.strictEqual(

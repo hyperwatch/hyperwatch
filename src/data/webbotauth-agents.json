@@ -35,6 +35,10 @@
   { "agent": "https://threadsearch.app", "robots": ["threadsearch"] },
   { "agent": "https://truvon.ai", "robots": ["TruvonBot"] },
   { "agent": "https://us.posthog.com", "robots": ["PostHogImageFetcherBot"] },
+  {
+    "agent": "https://web-bot-auth.cloudflare-browser-rendering-085.workers.dev",
+    "robots": []
+  },
   { "agent": "https://www.aidealio.com", "robots": ["aidealioBot"] },
   { "agent": "https://www.fastmailcdn.com", "robots": ["FastmailUA"] },
   { "agent": "https://www.meta.com", "robots": ["meta-webindexer"] },
