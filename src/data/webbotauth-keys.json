@@ -1,4 +1,24 @@
 {
+  "https://4ort.net": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ypVIkuGgSKVEftHec61d2HL_UbLofDjk91ZAyLoq47U",
+      "kid": "GqyJkHT-0Dir09yQjjzvuEH9znQE3zwfsp1pK5OknOg"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "RjC8WHfFn8V44vNrdpQM6kib1GieOrohUpPw_Gv8vxc",
+      "kid": "sfOjwruLmFzMnik0OddPqElZBl9_T5i3Izhbr216vC8"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "Ji67D5uA0D4oyWlJBheLQGOUqu7_ZancrK0JXrzxQ2Q",
+      "kid": "ZSTujQJOaMj2pvR8rHCoXLzunSSNfS7aklTmAm-Orlg"
+    }
+  ],
   "https://agent.bot.goog": [
     {
       "kty": "OKP",
@@ -280,6 +300,13 @@
       "kty": "OKP",
       "crv": "Ed25519",
       "x": "WWdOaIRWmSREGfiEHqaBPuy6xN41uFIeFsykuM8Mem4"
+    }
+  ],
+  "https://www.fastmailcdn.com": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "werG8NXRUGLq39g-0qcxArPE6-ATOEqNmuTNZderiaY"
     }
   ],
   "https://www.meta.com": [

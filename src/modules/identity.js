@@ -225,6 +225,8 @@ const signedOnly = new Map([
   ['https://iframely.com', 'Iframely'],
   ['https://crawler-key.proximic.com', 'Comscore'],
   ['https://www.meta.com', 'Meta Agent'],
+  ['https://4ort.net', '4ort'],
+  ['https://www.fastmailcdn.com', 'Fastmail'],
 ]);
 
 // A Web Bot Auth signature of `agent` verified by the webbotauth module
