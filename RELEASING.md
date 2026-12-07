@@ -28,6 +28,7 @@ Some lists have no updater: their operators publish them only inside a page, a t
 - `360spider-ips.json`: the PDF linked from [360's spider page](https://www.so.com/help/spider_ip.html), one address per line (`pdftotext` reads it).
 - `dataforseo-ips.json`: the IPv4 and IPv6 subnets written under "IPv4:" and "IPv6:" on [DataForSEO's bot page](https://dataforseo.com/dataforseo-bot).
 - `marginalia-ips.json`: the addresses written after "IP address:" under "Crawler Fingerprint" on [Marginalia's page for webmasters](https://www.marginalia.nu/marginalia-search/for-webmasters/) (`193.183.0.162-174` as CIDRs).
+- `wise-ips.json`: the production and sandbox addresses under "IP allowlisting" on [Wise's webhook page](https://docs.wise.com/api-docs/features/webhooks-notifications): both production `/24` blocks and the individual addresses outside them (the ones inside the blocks are covered).
 
 Do it on the refresh branch (or a branch of your own when nothing else changed), and add what changed to the pull request's table.
 

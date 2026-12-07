@@ -668,6 +668,7 @@ describe('identity', () => {
       ['GenomeCrawlerd', 'deepfield-ips', 'Deepfield'],
       ['DataForSeoBot', 'dataforseo-ips', 'DataForSeo'],
       ['LinkupBot', 'linkupbot-ips', 'Linkup'],
+      ['TransferWise-Webhook', 'wise-ips', 'Wise'],
       [
         'GoogleImageProxy',
         'google-user-triggered-fetchers-google-ips',

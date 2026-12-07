@@ -67,6 +67,7 @@ const seznambotIps = require('../data/seznambot-ips.json');
 const shapbotIps = require('../data/shapbot-ips.json');
 const sofyabotIps = require('../data/sofyabot-ips.json');
 const uptimerobotIps = require('../data/uptimerobot-ips.json');
+const wiseIps = require('../data/wise-ips.json');
 const { Aggregator } = require('../lib/aggregator');
 const { compileRanges, parseAddress } = require('../lib/cidr');
 const pipeline = require('../lib/pipeline');
@@ -179,6 +180,9 @@ const halobotCidrs = compileRanges(halobotIps);
 const hubspotCidrs = compileRanges(hubspotIps);
 const hypersearchbotCidrs = compileRanges(hypersearchbotIps);
 const marginaliaCidrs = compileRanges(marginaliaIps);
+// Wise's webhook senders, production and sandbox: published only in its
+// webhook documentation, copied by hand (RELEASING.md)
+const wiseCidrs = compileRanges(wiseIps);
 const poliasbotCidrs = compileRanges(poliasbotIps);
 const censysCidrs = compileRanges(censysIps);
 const deepfieldCidrs = compileRanges(deepfieldIps);
@@ -974,10 +978,7 @@ function identify(log) {
         ? log.set('identity', 'Common Crawl')
         : log;
     case 'TransferWise-Webhook':
-      return hostname &&
-        hostname.endsWith('.eu-central-1.compute.amazonaws.com')
-        ? log.set('identity', 'Wise')
-        : log;
+      return address && wiseCidrs(address) ? log.set('identity', 'Wise') : log;
     case 'PerplexityBot':
       return address && perplexityBotCidrs(address)
         ? log.set('identity', 'Perplexity')

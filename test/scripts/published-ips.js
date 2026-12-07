@@ -34,6 +34,7 @@ const handCopied = [
   'daumbot-ips',
   'marginalia-ips',
   'censys-ips',
+  'wise-ips',
 ];
 
 // A fetch answering from a map of URL to text, or failing
