@@ -44,6 +44,7 @@ const linkupbotIps = require('../data/linkupbot-ips.json');
 const lyrenthIps = require('../data/lyrenth-ips.json');
 const marginaliaIps = require('../data/marginalia-ips.json');
 const metaIps = require('../data/meta-ips.json');
+const microsoftTeamsIps = require('../data/microsoft-teams-ips.json');
 const mojeekbotIps = require('../data/mojeekbot-ips.json');
 const naverbotIps = require('../data/naverbot-ips.json');
 const openaiSearchbotIps = require('../data/openai-searchbot-ips.json');
@@ -141,6 +142,7 @@ const lyrenthCidrs = compileRanges(lyrenthIps);
 const discordCidrs = compileRanges(discordIps);
 const shapbotCidrs = compileRanges(shapbotIps);
 const sentryUptimeCidrs = compileRanges(sentryUptimeIps);
+const microsoftTeamsCidrs = compileRanges(microsoftTeamsIps);
 const seznambotCidrs = compileRanges(seznambotIps);
 const duckduckgoCidrs = compileRanges([...duckduckbotIps, ...duckassistbotIps]);
 
@@ -943,6 +945,11 @@ function identify(log) {
       return hostname && hostname.endsWith('.compute-1.amazonaws.com')
         ? log.set('identity', 'Slack')
         : log;
+    // Slack's image proxy, from EC2 in several regions
+    case 'Slack-ImgProxy':
+      return hostname && /\.compute(-1)?\.amazonaws\.com$/.test(hostname)
+        ? log.set('identity', 'Slack')
+        : log;
     case 'MBCrawler':
       return hostname && hostname.endsWith('.compute-1.amazonaws.com')
         ? log.set('identity', 'Monitor Backlinks')
@@ -1045,6 +1052,19 @@ function identify(log) {
     case 'FlipboardProxy':
       return hostnameMatches(verifiedHostname, '*.proxy.flipboard.com')
         ? log.set('identity', 'Flipboard')
+        : log;
+    case 'Bravebot':
+      return hostnameMatches(verifiedHostname, '.searchbot.brave.app')
+        ? log.set('identity', 'Brave')
+        : log;
+    case 'TelegramBot':
+      return hostnameMatches(verifiedHostname, '*.ptr.telegram.org')
+        ? log.set('identity', 'Telegram')
+        : log;
+    // Link previews in Microsoft Teams (formerly Skype)
+    case 'SkypeUriPreview':
+      return address && microsoftTeamsCidrs(address)
+        ? log.set('identity', 'Microsoft Teams')
         : log;
 
     // Web Bot Auth
