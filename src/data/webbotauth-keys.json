@@ -145,6 +145,13 @@
       "x": "n0i-4ZOQ4rL_cXRA729bruuTCsWIVkdzyEtVd3voTR0"
     }
   ],
+  "https://crawler.epochal.com": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "SaqwsthU8ERMM0r9J6CLQ4R00urXTWRYmfYJHpQuvFY"
+    }
+  ],
   "https://crawler.exa.ai": [
     {
       "kty": "OKP",

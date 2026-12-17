@@ -226,7 +226,12 @@ describe('identity', () => {
   });
 
   describe('Meta', () => {
-    const metaFamilies = ['meta-externalagent', 'meta-webindexer', 'Hyperlink'];
+    const metaFamilies = [
+      'meta-externalads',
+      'meta-externalagent',
+      'meta-webindexer',
+      'Hyperlink',
+    ];
 
     it('should identify an address in the Meta network', () => {
       for (const family of metaFamilies) {
@@ -638,7 +643,10 @@ describe('identity', () => {
       ['Googlebot', 'googlebot-ips', 'Googlebot'],
       ['SkypeUriPreview', 'microsoft-teams-ips', 'Microsoft Teams'],
       ['AIWebIndex', 'lyrenth-ips', 'Lyrenth'],
+      ['MistralAI-Index', 'mistralai-index-ips', 'Mistral'],
+      ['MistralAI-User', 'mistralai-user-ips', 'Mistral'],
       ['MojeekBot', 'mojeekbot-ips', 'Mojeek'],
+      ['ImageFetcher', 'wsrv-ips', 'wsrv.nl'],
       ['Yeti', 'naverbot-ips', 'Naver'],
       ['PingdomBot', 'pingdom-ips', 'Pingdom'],
       ['Qwantify', 'qwantbot-ips', 'Qwant'],
@@ -712,6 +720,8 @@ describe('identity', () => {
       ['ForestEngine', '151.245.151.9', '151.245.152.9', 'Forest'],
       ['ICC-Crawler', '202.180.34.186', '202.180.34.187', 'NICT'],
       ['ICC-Crawler', '61.86.246.72', '61.86.246.73', 'NICT'],
+      ['UmaiSecurityResearch', '192.158.140.24', '192.158.142.24', 'Entelijan'],
+      ['UmaiBot', '192.158.141.24', '192.158.139.24', 'Entelijan'],
     ];
 
     for (const [family, inside, outside, expected] of cases) {
@@ -894,6 +904,8 @@ describe('identity', () => {
       ['192-0-2-9.infrawat.ch', 'Infrawatch'],
       ['sh-chi-us-gp1-wk101.internet-census.org', 'Internet Census'],
       ['survey07.hackertarget.io', 'HackerTarget'],
+      ['scanner-24.entelijan.com', 'Entelijan'],
+      ['crawl-07.crawler.estidraft.com', 'tphotobot'],
       ['cerebro-sdc-prod-1.kaspersky-labs.com', 'Kaspersky'],
       ['planetlab1.gino-research.net.in.tum.de', 'TUM'],
     ];
@@ -1062,6 +1074,7 @@ describe('identity', () => {
       ['https://www.meta.com', 'Meta Agent'],
       ['https://4ort.net', '4ort'],
       ['https://www.fastmailcdn.com', 'Fastmail'],
+      ['https://crawler.epochal.com', 'Epochal'],
     ]) {
       it(`should identify any user agent by a verified signature of ${agent}`, () => {
         for (const family of ['Chrome', 'curl', undefined]) {
