@@ -37,15 +37,15 @@ You can find below the list of all configurable constants:
 
 ## Global
 
-| Constant name     | Type     | Default | Description                                                             |
-| ----------------- | -------- | ------- | ----------------------------------------------------------------------- |
-| port              | integer  | `3000`  | The port the app is running on                                          |
-| heartbeatInterval | integer  | `30000` | Interval in ms between WebSocket pings sent to clients                  |
-| allowedOrigins    | string[] | `[]`    | Origins whose browsers may open WebSockets (e.g. `https://example.org`) |
+| Constant name     | Type     | Default | Description                                                                             |
+| ----------------- | -------- | ------- | --------------------------------------------------------------------------------------- |
+| port              | integer  | `3000`  | The port the app is running on                                                          |
+| heartbeatInterval | integer  | `30000` | Interval in ms between WebSocket pings sent to clients                                  |
+| allowedOrigins    | string[] | `[]`    | Other origins whose browsers may open WebSockets (e.g. `https://dashboard.example.org`) |
 
 The `PORT` environment variable takes precedence over the `port` constant.
 
-WebSocket routes refuse with `403 Forbidden` any handshake that has an `Origin` header not listed in `allowedOrigins`, standalone or mounted (after the app's middleware, so an unauthenticated upgrade still gets its `401`). Browsers send that header with every handshake and don't apply CORS to WebSockets: without the check, a page on any site, open in a browser that remembers the credentials of `/_hyperwatch`, could read the live logs. Hyperwatch's own WebSocket client and other services send no `Origin` and are not affected. An origin is compared as the browser sends it: scheme, host and port, no trailing slash.
+WebSocket routes refuse with `403 Forbidden` any handshake whose `Origin` header is neither the host it connects to (a dashboard served by the same host, e.g. `https://example.org` connecting to `wss://example.org/_hyperwatch/logs/raw`) nor listed in `allowedOrigins`, standalone or mounted (after the app's middleware, so an unauthenticated upgrade still gets its `401`). Browsers send that header with every handshake and don't apply CORS to WebSockets: without the check, a page on any site, open in a browser that remembers the credentials of `/_hyperwatch`, could read the live logs. Hyperwatch's own WebSocket client and other services send no `Origin` and are not affected. An origin in `allowedOrigins` is compared as the browser sends it: scheme, host and port, no trailing slash. The same-host check compares the host and port of `Origin` with the `Host` header: behind a proxy that rewrites `Host`, list the dashboard's origin in `allowedOrigins`.
 
 ## Modules
 

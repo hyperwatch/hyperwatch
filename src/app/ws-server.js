@@ -67,7 +67,8 @@ function reject(socket, status, message) {
  * WebSockets: without this check, any page open in a browser that remembers
  * the credentials of a Hyperwatch route could read its logs. Hyperwatch's own
  * client and other services send no Origin, and are allowed. Browsers are
- * allowed only from the origins listed in `allowedOrigins`.
+ * allowed from the host they connect to (a dashboard served next to
+ * Hyperwatch) and from the origins listed in `allowedOrigins`.
  * @param {import('http').IncomingMessage} request
  */
 function originAllowed(request) {
@@ -76,7 +77,33 @@ function originAllowed(request) {
     return true;
   }
   const allowed = constants.allowedOrigins;
-  return Array.isArray(allowed) && allowed.includes(origin);
+  if (Array.isArray(allowed) && allowed.includes(origin)) {
+    return true;
+  }
+  return sameHost(origin, request.headers.host);
+}
+
+/**
+ * Whether a browser's Origin names the host it connects to. A page can't set
+ * its own Origin, so another site can't pass. With DNS rebinding, a site can
+ * point its own name at the server and match, but the browser doesn't send it
+ * the credentials remembered for the real host.
+ * @param {string} origin
+ * @param {string | undefined} host
+ */
+function sameHost(origin, host) {
+  if (!host) {
+    return false;
+  }
+  try {
+    const url = new URL(origin);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      url.host === new URL(`http://${host}`).host
+    );
+  } catch (err) {
+    return false;
+  }
 }
 
 // Find the handler of a route, matching case like Express routing does

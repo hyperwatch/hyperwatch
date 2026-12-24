@@ -286,6 +286,27 @@ describe('WebSocket integration', () => {
       );
     });
 
+    it('accepts a browser on the host it connects to', async () => {
+      const client = await connectWithStatus(url(), { origin: baseUrl });
+      const message = nextMessage(client);
+      client.send('ok');
+      assert.strictEqual(await message, 'ok');
+      client.close();
+    });
+
+    it('refuses the same host on another port or scheme', async () => {
+      const { port } = httpServer.address();
+      await assert.rejects(
+        () =>
+          connectWithStatus(url(), { origin: `http://127.0.0.1:${port + 1}` }),
+        /Unexpected server response: 403/
+      );
+      await assert.rejects(
+        () => connectWithStatus(url(), { origin: `ftp://127.0.0.1:${port}` }),
+        /Unexpected server response: 403/
+      );
+    });
+
     it('accepts the origins listed in allowedOrigins, exactly', async () => {
       await withAllowedOrigins(['https://watch.example'], async () => {
         const client = await connectWithStatus(url(), {
@@ -879,6 +900,21 @@ describe('WebSocket integration', () => {
           }),
         /Unexpected server response: 401/
       );
+    });
+
+    it('accepts authenticated upgrades from a dashboard on the same host', async () => {
+      const emit = streamTo('/logs/embedded-same-host');
+      httpServer = createHost().server;
+      baseUrl = await listen(httpServer);
+
+      const client = await connectWithOptions(
+        wsUrl('/_hyperwatch/logs/embedded-same-host'),
+        { headers, origin: baseUrl }
+      );
+      const message = nextMessage(client);
+      emit({ ok: true });
+      assert.deepStrictEqual(JSON.parse(await message), { ok: true });
+      client.close();
     });
 
     it('accepts upgrades from the origins listed in allowedOrigins', async () => {
