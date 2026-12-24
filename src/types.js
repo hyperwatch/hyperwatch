@@ -29,6 +29,7 @@
  *   port?: number,
  *   modules?: Record<string, ModuleConfig>,
  *   persistence?: Record<string, any>,
+ *   allowedOrigins?: string[],
  *   [option: string]: any,
  * }} Config
  */

@@ -8,6 +8,7 @@ const WebSocket = require('ws');
 
 const websocket = require('../../src/app/websocket');
 const wsServer = require('../../src/app/ws-server');
+const constants = require('../../src/constants');
 const websocketInput = require('../../src/input/websocket');
 
 /**
@@ -62,6 +63,34 @@ function nextMessage(client) {
  */
 function close(httpServer) {
   return new Promise((resolve) => httpServer.close(resolve));
+}
+
+/**
+ * Connect with ws options and resolve with the client, or reject with the
+ * status of a refused handshake.
+ */
+function connectWithStatus(url, options) {
+  return new Promise((resolve, reject) => {
+    const client = new WebSocket(url, options);
+    client.on('open', () => resolve(client));
+    client.on('unexpected-response', (req, res) =>
+      reject(new Error(`Unexpected server response: ${res.statusCode}`))
+    );
+    client.on('error', reject);
+  });
+}
+
+/**
+ * Run a test with `allowedOrigins` set, then restore it.
+ */
+async function withAllowedOrigins(origins, fn) {
+  const previous = constants.allowedOrigins;
+  constants.allowedOrigins = origins;
+  try {
+    await fn();
+  } finally {
+    constants.allowedOrigins = previous;
+  }
 }
 
 describe('WebSocket integration', () => {
@@ -219,6 +248,80 @@ describe('WebSocket integration', () => {
 
       clientA.close();
       clientB.close();
+    });
+  });
+
+  describe('Origin check', () => {
+    beforeEach(async () => {
+      const setup = createTestServer();
+      httpServer = setup.httpServer;
+      wsServer = setup.wsServer;
+      baseUrl = await listen(httpServer);
+      wsServer.ws('/origin-check', (client) =>
+        client.on('message', (data) => client.send(data.toString()))
+      );
+    });
+
+    const url = () => `${baseUrl.replace('http', 'ws')}/origin-check`;
+
+    it('accepts handshakes without an Origin, as services send them', async () => {
+      const client = await connectWithStatus(url());
+      const message = nextMessage(client);
+      client.send('ok');
+      assert.strictEqual(await message, 'ok');
+      client.close();
+    });
+
+    it('refuses handshakes from a browser on another site with a 403', async () => {
+      await assert.rejects(
+        () => connectWithStatus(url(), { origin: 'https://evil.example' }),
+        /Unexpected server response: 403/
+      );
+    });
+
+    it('refuses an opaque null Origin', async () => {
+      await assert.rejects(
+        () => connectWithStatus(url(), { origin: 'null' }),
+        /Unexpected server response: 403/
+      );
+    });
+
+    it('accepts a browser on the host it connects to', async () => {
+      const client = await connectWithStatus(url(), { origin: baseUrl });
+      const message = nextMessage(client);
+      client.send('ok');
+      assert.strictEqual(await message, 'ok');
+      client.close();
+    });
+
+    it('refuses the same host on another port or scheme', async () => {
+      const { port } = httpServer.address();
+      await assert.rejects(
+        () =>
+          connectWithStatus(url(), { origin: `http://127.0.0.1:${port + 1}` }),
+        /Unexpected server response: 403/
+      );
+      await assert.rejects(
+        () => connectWithStatus(url(), { origin: `ftp://127.0.0.1:${port}` }),
+        /Unexpected server response: 403/
+      );
+    });
+
+    it('accepts the origins listed in allowedOrigins, exactly', async () => {
+      await withAllowedOrigins(['https://watch.example'], async () => {
+        const client = await connectWithStatus(url(), {
+          origin: 'https://watch.example',
+        });
+        const message = nextMessage(client);
+        client.send('ok');
+        assert.strictEqual(await message, 'ok');
+        client.close();
+        await assert.rejects(
+          () =>
+            connectWithStatus(url(), { origin: 'https://watch.example.evil' }),
+          /Unexpected server response: 403/
+        );
+      });
     });
   });
 
@@ -774,6 +877,61 @@ describe('WebSocket integration', () => {
           connectWithOptions(wsUrl('/_hyperwatch/logs/unknown'), { headers }),
         /Unexpected server response: 404/
       );
+    });
+
+    it('refuses authenticated upgrades from another site with a 403', async () => {
+      streamTo('/logs/embedded-origin');
+      httpServer = createHost().server;
+      baseUrl = await listen(httpServer);
+
+      await assert.rejects(
+        () =>
+          connectWithOptions(wsUrl('/_hyperwatch/logs/embedded-origin'), {
+            headers,
+            origin: 'https://evil.example',
+          }),
+        /Unexpected server response: 403/
+      );
+      // Authentication still answers first
+      await assert.rejects(
+        () =>
+          connectWithOptions(wsUrl('/_hyperwatch/logs/embedded-origin'), {
+            origin: 'https://evil.example',
+          }),
+        /Unexpected server response: 401/
+      );
+    });
+
+    it('accepts authenticated upgrades from a dashboard on the same host', async () => {
+      const emit = streamTo('/logs/embedded-same-host');
+      httpServer = createHost().server;
+      baseUrl = await listen(httpServer);
+
+      const client = await connectWithOptions(
+        wsUrl('/_hyperwatch/logs/embedded-same-host'),
+        { headers, origin: baseUrl }
+      );
+      const message = nextMessage(client);
+      emit({ ok: true });
+      assert.deepStrictEqual(JSON.parse(await message), { ok: true });
+      client.close();
+    });
+
+    it('accepts upgrades from the origins listed in allowedOrigins', async () => {
+      const emit = streamTo('/logs/embedded-allowed');
+      httpServer = createHost().server;
+      baseUrl = await listen(httpServer);
+
+      await withAllowedOrigins(['https://watch.example'], async () => {
+        const client = await connectWithOptions(
+          wsUrl('/_hyperwatch/logs/embedded-allowed'),
+          { headers, origin: 'https://watch.example' }
+        );
+        const message = nextMessage(client);
+        emit({ ok: true });
+        assert.deepStrictEqual(JSON.parse(await message), { ok: true });
+        client.close();
+      });
     });
 
     it('leaves routes outside the mount path to other listeners, even with a Hyperwatch suffix', async () => {

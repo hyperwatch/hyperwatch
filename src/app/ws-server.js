@@ -2,6 +2,7 @@ const http = require('http');
 
 const { WebSocketServer } = require('ws');
 
+const constants = require('../constants');
 const version = require('../version');
 
 const wss = new WebSocketServer({ noServer: true });
@@ -60,6 +61,51 @@ function reject(socket, status, message) {
   socket.end(`HTTP/1.1 ${status} ${message}\r\nConnection: close\r\n\r\n`);
 }
 
+/**
+ * Whether an upgrade may come from where it says it comes from. Browsers send
+ * an Origin header with every WebSocket handshake, and CORS doesn't apply to
+ * WebSockets: without this check, any page open in a browser that remembers
+ * the credentials of a Hyperwatch route could read its logs. Hyperwatch's own
+ * client and other services send no Origin, and are allowed. Browsers are
+ * allowed from the host they connect to (a dashboard served next to
+ * Hyperwatch) and from the origins listed in `allowedOrigins`.
+ * @param {import('http').IncomingMessage} request
+ */
+function originAllowed(request) {
+  const origin = request.headers.origin;
+  if (origin === undefined) {
+    return true;
+  }
+  const allowed = constants.allowedOrigins;
+  if (Array.isArray(allowed) && allowed.includes(origin)) {
+    return true;
+  }
+  return sameHost(origin, request.headers.host);
+}
+
+/**
+ * Whether a browser's Origin names the host it connects to. A page can't set
+ * its own Origin, so another site can't pass. With DNS rebinding, a site can
+ * point its own name at the server and match, but the browser doesn't send it
+ * the credentials remembered for the real host.
+ * @param {string} origin
+ * @param {string | undefined} host
+ */
+function sameHost(origin, host) {
+  if (!host) {
+    return false;
+  }
+  try {
+    const url = new URL(origin);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      url.host === new URL(`http://${host}`).host
+    );
+  } catch (err) {
+    return false;
+  }
+}
+
 // Find the handler of a route, matching case like Express routing does
 /**
  * @param {string} pathname
@@ -92,6 +138,9 @@ function handleUpgrade(request, socket, head) {
 
   // Standalone mode: exact match, stream names are case-sensitive
   const handler = routes.get(target.urlPathname);
+  if (handler && !originAllowed(request)) {
+    return reject(socket, 403, 'Forbidden');
+  }
   if (handler) {
     wss.handleUpgrade(request, socket, head, (client) => {
       handler(client, /** @type {UpgradeRequest} */ (request));
@@ -121,6 +170,9 @@ function middleware(req, res, next) {
   if (!handler) {
     // The mount path is Hyperwatch's: unknown routes end here
     return res.status(404).end();
+  }
+  if (!originAllowed(req)) {
+    return res.status(403).end();
   }
   /** @type {Dispatched} */ (req)[upgradeKey] = null;
   res.detachSocket(/** @type {import('net').Socket} */ (upgrade.socket));
