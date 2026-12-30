@@ -206,6 +206,18 @@
     "ids": [11, 12]
   },
   {
+    "name": "mistralai-index-ips",
+    "about": "Mistral, one list per robot (https://docs.mistral.ai/robots)",
+    "urls": ["https://mistral.ai/mistralai-index-ips.json"],
+    "format": "prefixes"
+  },
+  {
+    "name": "mistralai-user-ips",
+    "about": "Mistral, one list per robot (https://docs.mistral.ai/robots)",
+    "urls": ["https://mistral.ai/mistralai-user-ips.json"],
+    "format": "prefixes"
+  },
+  {
     "name": "mojeekbot-ips",
     "urls": ["https://www.mojeek.com/mojeekbot.json"],
     "format": "prefixes"
@@ -327,6 +339,12 @@
     "name": "deepfield-ips",
     "about": "Nokia Deepfield's GenomeCrawlerd: https://www.nokia.com/genomecrawler/ links to its list.",
     "urls": ["https://genome.deepfield.net/crawlers.txt"],
+    "format": "lines"
+  },
+  {
+    "name": "wsrv-ips",
+    "about": "The addresses wsrv.nl's image proxy fetches from, linked from https://wsrv.nl/faq/",
+    "urls": ["https://wsrv.nl/ips.txt"],
     "format": "lines"
   },
   {

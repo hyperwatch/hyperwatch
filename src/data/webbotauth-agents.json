@@ -13,6 +13,7 @@
     "agent": "https://crawler-key.proximic.com",
     "robots": ["proximic"]
   },
+  { "agent": "https://crawler.epochal.com", "robots": ["Epochal-Search"] },
   { "agent": "https://crawler.exa.ai", "robots": ["ExaSearchBot"] },
   { "agent": "https://crawler.octen.ai", "robots": ["OctenSearchBot"] },
   { "agent": "https://domainsbot.com", "robots": ["Pandalytics"] },

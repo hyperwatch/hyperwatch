@@ -45,6 +45,8 @@ const lyrenthIps = require('../data/lyrenth-ips.json');
 const marginaliaIps = require('../data/marginalia-ips.json');
 const metaIps = require('../data/meta-ips.json');
 const microsoftTeamsIps = require('../data/microsoft-teams-ips.json');
+const mistralIndexIps = require('../data/mistralai-index-ips.json');
+const mistralUserIps = require('../data/mistralai-user-ips.json');
 const mojeekbotIps = require('../data/mojeekbot-ips.json');
 const naverbotIps = require('../data/naverbot-ips.json');
 const openaiSearchbotIps = require('../data/openai-searchbot-ips.json');
@@ -68,6 +70,7 @@ const shapbotIps = require('../data/shapbot-ips.json');
 const sofyabotIps = require('../data/sofyabot-ips.json');
 const uptimerobotIps = require('../data/uptimerobot-ips.json');
 const wiseIps = require('../data/wise-ips.json');
+const wsrvIps = require('../data/wsrv-ips.json');
 const { Aggregator } = require('../lib/aggregator');
 const { compileRanges, parseAddress } = require('../lib/cidr');
 const pipeline = require('../lib/pipeline');
@@ -196,6 +199,9 @@ const amazonUserCidrs = compileRanges(amazonUserIps);
 const openaiSearchbotCidrs = compileRanges(openaiSearchbotIps);
 const gptbotCidrs = compileRanges(gptbotIps);
 const chatgptUserCidrs = compileRanges(chatgptUserIps);
+const mistralIndexCidrs = compileRanges(mistralIndexIps);
+const mistralUserCidrs = compileRanges(mistralUserIps);
+const wsrvCidrs = compileRanges(wsrvIps);
 
 // The Signature-Agent each of Exa's crawlers signs with
 // https://crawler.exa.ai/
@@ -231,6 +237,7 @@ const signedOnly = new Map([
   ['https://www.meta.com', 'Meta Agent'],
   ['https://4ort.net', '4ort'],
   ['https://www.fastmailcdn.com', 'Fastmail'],
+  ['https://crawler.epochal.com', 'Epochal'],
 ]);
 
 // A Web Bot Auth signature of `agent` verified by the webbotauth module
@@ -303,6 +310,9 @@ const hostnameOnly = /** @type {Array<[string, string[]]>} */ ([
   ['Naver', ['crawl.*.web.naver.com']],
   // https://www.dataprovider.com/crawler/: reverse DNS under dataproviderbot.com
   ['Dataprovider.com', ['crawl-*.dataproviderbot.com']],
+  // https://crawler.estidraft.com/bot: looks for photographs used without
+  // permission
+  ['tphotobot', ['crawl-*.crawler.estidraft.com']],
   // Internet-wide scanners, from their operators' own zones: they probe with
   // any user agent (zgrab, browsers) or none
   // Censys: its published ranges are checked for CensysInspect; follow-up
@@ -320,6 +330,9 @@ const hostnameOnly = /** @type {Array<[string, string[]]>} */ ([
   ['Internet Census', ['*.internet-census.org']],
   // http://survey07.hackertarget.io/: "survey##.hackertarget.io"
   ['HackerTarget', ['survey*.hackertarget.io']],
+  // https://umai.entelijan.com/transparency: "our scanner addresses resolve
+  // to scanner-N.entelijan.com"
+  ['Entelijan', ['scanner-*.entelijan.com']],
   // Kaspersky's CEREBRO web crawler, with a browser user agent
   ['Kaspersky', ['cerebro-*.kaspersky-labs.com']],
   // https://net.in.tum.de/projects/gino/: TU Munich's research scans
@@ -942,6 +955,27 @@ function identify(log) {
       return address && claudeBotCidrs(address)
         ? log.set('identity', 'Claude')
         : log;
+    case 'MistralAI-User':
+      // https://docs.mistral.ai/robots: one list per robot
+      return address && mistralUserCidrs(address)
+        ? log.set('identity', 'Mistral')
+        : log;
+    case 'MistralAI-Index':
+      return address && mistralIndexCidrs(address)
+        ? log.set('identity', 'Mistral')
+        : log;
+    case 'UmaiSecurityResearch':
+    case 'UmaiBot':
+      // https://umai.entelijan.com/transparency
+      return address && inCidr('192.158.140.0/23', address)
+        ? log.set('identity', 'Entelijan')
+        : log;
+    case 'ImageFetcher':
+      // wsrv.nl's image proxy: https://wsrv.nl/faq/
+      return address && wsrvCidrs(address)
+        ? log.set('identity', 'wsrv.nl')
+        : log;
+    case 'meta-externalads':
     case 'meta-externalagent':
     case 'meta-webindexer':
     case 'Hyperlink':
